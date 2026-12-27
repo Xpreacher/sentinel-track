@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-track"
+version = "0.1.0"
+description = "Free, no-email anti-theft phone recovery dashboard, stolen-IMEI checker, and Android client."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+sentinel-track = "sentinel_track.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
