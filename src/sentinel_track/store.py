@@ -27,6 +27,7 @@ def init_db(db_path: str) -> None:
                 device_model TEXT NOT NULL,
                 imei TEXT UNIQUE NOT NULL,
                 emergency_contact TEXT NOT NULL,
+                telegram_chat_id TEXT DEFAULT '',
                 status TEXT NOT NULL DEFAULT 'SAFE',
                 created_at TEXT NOT NULL
             )
@@ -65,6 +66,7 @@ def register_device(
     device_model: str,
     imei: str,
     emergency_contact: str,
+    telegram_chat_id: str = "",
 ) -> dict[str, str]:
     clean_imei = imei.strip()
     if not IMEI_PATTERN.match(clean_imei):
@@ -82,8 +84,8 @@ def register_device(
         now = datetime.now(timezone.utc).isoformat()
         conn.execute(
             """
-            INSERT INTO devices (recovery_code, device_token, owner_name, device_model, imei, emergency_contact, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, 'SAFE', ?)
+            INSERT INTO devices (recovery_code, device_token, owner_name, device_model, imei, emergency_contact, telegram_chat_id, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'SAFE', ?)
             """,
             (
                 recovery_code,
@@ -92,6 +94,7 @@ def register_device(
                 device_model.strip(),
                 clean_imei,
                 emergency_contact.strip(),
+                telegram_chat_id.strip(),
                 now,
             ),
         )
@@ -119,7 +122,7 @@ def record_checkin(
     with closing(sqlite3.connect(db_path)) as conn:
         conn.row_factory = sqlite3.Row
         device = conn.execute(
-            "SELECT id, status, device_model FROM devices WHERE device_token = ?",
+            "SELECT id, status, device_model, owner_name, imei, telegram_chat_id FROM devices WHERE device_token = ?",
             (device_token.strip(),),
         ).fetchone()
         if not device:
@@ -137,6 +140,13 @@ def record_checkin(
             "ok": True,
             "status": device["status"],
             "device_model": device["device_model"],
+            "owner_name": device["owner_name"],
+            "imei": device["imei"],
+            "telegram_chat_id": device["telegram_chat_id"],
+            "latitude": latitude,
+            "longitude": longitude,
+            "battery_pct": battery_pct,
+            "network_info": network_info.strip(),
             "recorded_at": now,
         }
 

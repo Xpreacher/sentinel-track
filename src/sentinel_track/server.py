@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from .alerts import notify_stolen_checkin
 from .store import (
     check_imei_public,
     get_device_by_code,
@@ -76,6 +77,8 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     <input id="regImei" placeholder="15 digits" maxlength="15">
     <label>Trusted Friend / Family Phone Number</label>
     <input id="regContact" placeholder="e.g. 0803 000 0000">
+    <label>Optional Telegram Chat ID (for instant stolen-phone map alerts)</label>
+    <input id="regTelegram" placeholder="e.g. 123456789 (get from @userinfobot)">
     <button class="btn-primary" onclick="registerPhone()">Generate Recovery Code</button>
     <div id="regOut" class="result"></div>
   </div>
@@ -94,7 +97,8 @@ async function registerPhone() {
     owner_name: document.getElementById("regOwner").value,
     device_model: document.getElementById("regModel").value,
     imei: document.getElementById("regImei").value,
-    emergency_contact: document.getElementById("regContact").value
+    emergency_contact: document.getElementById("regContact").value,
+    telegram_chat_id: document.getElementById("regTelegram").value
   });
   if (data.error) { out.innerHTML = `<span style="color:#f87171">${data.error}</span>`; return; }
   out.innerHTML = `<strong style="color:#4ade80">Device Protected! Save these codes:</strong><br><br><strong>6-Digit Recovery Code:</strong> <span style="font-size:1.3rem;color:#38bdf8">${data.recovery_code}</span><br><strong>Android App Token:</strong> <code>${data.device_token}</code>`;
@@ -179,6 +183,7 @@ def make_handler(db_path: str):
                         data.get("device_model", ""),
                         data.get("imei", ""),
                         data.get("emergency_contact", ""),
+                        data.get("telegram_chat_id", ""),
                     )
                     self._send_json(201, result)
                 elif parsed.path == "/api/checkin":
@@ -191,6 +196,7 @@ def make_handler(db_path: str):
                         str(data.get("network_info", "")),
                         self.client_address[0],
                     )
+                    result["alert_sent"] = notify_stolen_checkin(result, result)
                     self._send_json(200, result)
                 elif parsed.path == "/api/status":
                     updated = set_device_status(
