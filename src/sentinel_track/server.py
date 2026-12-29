@@ -41,6 +41,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   .btn-safe { background: #16a34a; color: #fff; }
   .result { margin-top: 1rem; padding: 0.9rem; border-radius: 6px; background: #0f172a; border: 1px solid #334155; display: none; }
   .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+  .SAFE, .RECOVERED, .ACTIVE { background: #16a34a; color: #fff; } .STOLEN { background: #dc2626; color: #fff; }
   .STOLEN { background: #dc2626; color: #fff; }
   .SAFE, .RECOVERED { background: #16a34a; color: #fff; }
   .UNREGISTERED { background: #475569; color: #fff; }
@@ -125,7 +126,7 @@ async function checkImei() {
   if (data.error) { out.innerHTML = `<span style="color:#f87171">${data.error}</span>`; return; }
   if (!data.registered) { out.innerHTML = `<span class="badge UNREGISTERED">NOT REPORTED</span> This IMEI is not in the SentinelTrack registry.`; return; }
   const warn = data.status === "STOLEN" ? `<br><strong style="color:#f87171">WARNING: Reported STOLEN! Contact owner at: ${data.emergency_contact}</strong>` : "";
-  out.innerHTML = `<strong>${data.device_model}</strong> - Status: <span class="badge ${data.status}">${data.status}</span>${warn}`;
+  const pubStatus = data.status === "STOLEN" ? "STOLEN" : "SAFE"; out.innerHTML = `<strong>${data.device_model}</strong> - Status: <span class="badge ${pubStatus}">${pubStatus}</span>${warn}`;
 }
 </script>
 </body>
@@ -239,3 +240,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

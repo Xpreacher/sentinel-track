@@ -20,6 +20,7 @@ class BootReceiver : BroadcastReceiver() {
             intent.action == Intent.ACTION_LOCKED_BOOT_COMPLETED
         ) {
             LocationReporter.reportNow(context)
+            CheckinWorker.schedule(context)
         }
     }
 }
@@ -79,3 +80,4 @@ object LocationReporter {
         }
     }
 }
+

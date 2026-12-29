@@ -1,4 +1,4 @@
-"""SQLite storage and recovery logic for SentinelTrack."""
+﻿"""SQLite storage and recovery logic for SentinelTrack."""
 
 from __future__ import annotations
 
@@ -221,3 +221,4 @@ def check_imei_public(db_path: str, imei: str) -> dict[str, Any]:
             "status": device["status"],
             "emergency_contact": device["emergency_contact"] if device["status"] == "STOLEN" else None,
         }
+
