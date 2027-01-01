@@ -1,41 +1,45 @@
-"""Instant Telegram Bot alerts when a stolen device checks in."""
+﻿import os
+import logging
+import httpx
 
-from __future__ import annotations
+logger = logging.getLogger("sentinel_alerts")
+TERMII_API_KEY = os.getenv("TERMII_API_KEY", "")
+TERMII_SENDER_ID = os.getenv("TERMII_SENDER_ID", "Sentinel")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 
-import json
-import os
-import urllib.request
-from typing import Any
+async def send_server_alert(to_phone: str | None, to_email: str | None, subject: str, message: str):
+    """Sends SMS (via Termii Nigeria) and Email (via Resend) from the server so the stolen phone needs 0 airtime."""
+    if TERMII_API_KEY and to_phone:
+        formatted_phone = to_phone.strip()
+        if formatted_phone.startswith("0") and len(formatted_phone) == 11:
+            formatted_phone = "234" + formatted_phone[1:]
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                await client.post("https://termii.com", json={
+                    "to": formatted_phone,
+                    "from": TERMII_SENDER_ID,
+                    "sms": message[:160],
+                    "type": "plain",
+                    "channel": "generic",
+                    "api_key": TERMII_API_KEY
+                })
+        except Exception as e:
+            logger.warning(f"Termii SMS alert failed: {e}")
 
-def send_telegram_alert(chat_id: str, message: str, bot_token: str | None = None) -> bool:
-    token = (bot_token or os.environ.get("SENTINEL_TELEGRAM_BOT_TOKEN", "")).strip()
-    target_chat = chat_id.strip()
-    if not token or not target_chat:
-        return False
-    url = f"https://telegram.org{token}/sendMessage"
-    payload = json.dumps({"chat_id": target_chat, "text": message}).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            return resp.status == 200
-    except Exception:
-        return False
+    if RESEND_API_KEY and to_email:
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                await client.post(
+                    "https://resend.com",
+                    headers={"Authorization": f"Bearer {RESEND_API_KEY}"},
+                    json={
+                        "from": "SentinelTrack Alerts <onboarding@resend.dev>",
+                        "to": [to_email],
+                        "subject": subject,
+                        "text": message
+                    }
+                )
+        except Exception as e:
+            logger.warning(f"Email alert failed: {e}")
 
-def notify_stolen_checkin(device: dict[str, Any], checkin: dict[str, Any]) -> bool:
-    chat_id = str(device.get("telegram_chat_id") or "").strip()
-    if not chat_id or device.get("status") != "STOLEN":
-        return False
-    maps_url = f"https://google.com{checkin['latitude']},{checkin['longitude']}"
-    msg = (
-        f"?? SENTINELTRACK STOLEN DEVICE ALERT!\n"
-        f"Device: {device.get('device_model')} (Owner: {device.get('owner_name')})\n"
-        f"IMEI: {device.get('imei')}\n"
-        f"Battery: {checkin.get('battery_pct')}% | Network: {checkin.get('network_info') or 'Unknown'}\n"
-        f"Live Location: {maps_url}"
-    )
-    return send_telegram_alert(chat_id, msg)
+    logger.info(f"[ALERT QUEUED] To={to_phone or to_email} | {subject}: {message}")
