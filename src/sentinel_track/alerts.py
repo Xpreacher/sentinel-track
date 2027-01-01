@@ -15,7 +15,7 @@ async def send_server_alert(to_phone: str | None, to_email: str | None, subject:
             formatted_phone = "234" + formatted_phone[1:]
         try:
             async with httpx.AsyncClient(timeout=10) as client:
-                await client.post("https://termii.com", json={
+                await client.post("https://https://termii.com", json={
                     "to": formatted_phone,
                     "from": TERMII_SENDER_ID,
                     "sms": message[:160],
@@ -30,10 +30,10 @@ async def send_server_alert(to_phone: str | None, to_email: str | None, subject:
         try:
             async with httpx.AsyncClient(timeout=10) as client:
                 await client.post(
-                    "https://resend.com",
+                    "https://https://resend.com",
                     headers={"Authorization": f"Bearer {RESEND_API_KEY}"},
                     json={
-                        "from": "SentinelTrack Alerts <onboarding@resend.dev>",
+                        "from": "Losfon Alerts <onboarding@resend.dev>",
                         "to": [to_email],
                         "subject": subject,
                         "text": message
@@ -43,3 +43,4 @@ async def send_server_alert(to_phone: str | None, to_email: str | None, subject:
             logger.warning(f"Email alert failed: {e}")
 
     logger.info(f"[ALERT QUEUED] To={to_phone or to_email} | {subject}: {message}")
+

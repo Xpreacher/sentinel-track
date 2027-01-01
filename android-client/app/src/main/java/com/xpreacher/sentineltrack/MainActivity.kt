@@ -1,4 +1,4 @@
-﻿package com.xpreacher.sentineltrack
+﻿package com.xpreacher.Losfon
 
 import android.Manifest
 import android.app.Activity
@@ -60,7 +60,7 @@ class MainActivity : Activity() {
 
         // Header
         val header = TextView(this).apply {
-            text = "SentinelTrack"
+            text = "Losfon"
             textSize = 26f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#F8FAFC"))
@@ -295,7 +295,7 @@ if (!isDeviceAdminEnabled()) {
 val compName = ComponentName(this, SentinelDeviceAdminReceiver::class.java)
 startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
 putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName)
-putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Prevents thieves from uninstalling SentinelTrack without authorization.")
+putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Prevents thieves from uninstalling Losfon without authorization.")
 })
 return
 }
@@ -304,4 +304,5 @@ Toast.makeText(this, "All security permissions are already enabled!", Toast.LENG
 }
 }
 }
+
 

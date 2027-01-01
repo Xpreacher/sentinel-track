@@ -14,7 +14,7 @@ verify_mfa_or_backup, create_access_token, get_current_user,
 validate_emergency_code_format
 )
 from .alerts import send_server_alert
-app = FastAPI(title="SentinelTrack Cloud API", version="2.0.0")
+app = FastAPI(title="Losfon Cloud API", version="2.0.0")
 app.add_middleware(
 CORSMiddleware,
 allow_origins=[""],
@@ -59,7 +59,7 @@ network_type: Optional[str] = None
 sim_info: Optional[str] = None
 source: str = "DIRECT"@app.get("/")
 def root():
-return {"service": "SentinelTrack API v2", "status": "online"}@app.post("/api/auth/register")
+return {"service": "Losfon API v2", "status": "online"}@app.post("/api/auth/register")
 def register_user(req: RegisterUserReq, db: Session = Depends(get_db)):
 if db.query(User).filter(User.email == req.email.lower()).first():
 raise HTTPException(status_code=400, detail="Email is already registered.")
@@ -76,7 +76,7 @@ backup_codes_json=hashed_backups
 db.add(user)
 db.commit()
 db.refresh(user)
-otpauth_uri = pyotp.TOTP(totp_secret).provisioning_uri(name=user.email, issuer_name="SentinelTrack")
+otpauth_uri = pyotp.TOTP(totp_secret).provisioning_uri(name=user.email, issuer_name="Losfon")
 return {
 "access_token": create_access_token(user.id, user.email),
 "user": {"id": user.id, "email": user.email, "full_name": user.full_name},
@@ -170,7 +170,7 @@ dev = db.query(Device).filter(Device.emergency_code == emergency_code.strip()).f
 if not dev:
 raise HTTPException(status_code=404, detail="Invalid 6-digit emergency code.")
 PIN_ATTEMPTS.pop(client_ip, None)
-maps_url = f"google.com{dev.last_lat},{dev.last_lng}" if dev.last_lat and dev.last_lng else None
+maps_url = f"https://https://google.com{dev.last_lat},{dev.last_lng}" if dev.last_lat and dev.last_lng else None
 return {
 "device_name": dev.device_name,
 "imei": dev.imei,
@@ -248,12 +248,13 @@ source=req.source
 )
 db.add(ping)
 db.commit()
-maps_url = f"google.com{req.latitude},{req.longitude}"
+maps_url = f"https://https://google.com{req.latitude},{req.longitude}"
 owner = dev.owner
 if sim_changed:
-alert_msg = f"SentinelTrack ALERT: SIM changed on {dev.device_name} ({req.sim_info}). Location: {maps_url}"
+alert_msg = f"Losfon ALERT: SIM changed on {dev.device_name} ({req.sim_info}). Location: {maps_url}"
 bg.add_task(send_server_alert, owner.emergency_contact, owner.email, "SIM Swap Detected!", alert_msg)
 elif dev.status == "STOLEN":
-alert_msg = f"SentinelTrack: Stolen {dev.device_name} spotted ({req.source}). Map: {maps_url}"
+alert_msg = f"Losfon: Stolen {dev.device_name} spotted ({req.source}). Map: {maps_url}"
 bg.add_task(send_server_alert, owner.emergency_contact, owner.email, "Stolen Phone Location Update", alert_msg)
 return {"ok": True, "status": dev.status, "sim_swapped": dev.sim_swapped}
+
