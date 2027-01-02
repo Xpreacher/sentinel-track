@@ -250,40 +250,45 @@ def public_imei_check(imei: str, db: Session = Depends(get_db)):
 async def ingest_telemetry(req: TelemetryReq, bg: BackgroundTasks, db: Session = Depends(get_db)):
     dev = db.query(Device).filter(Device.device_token == req.device_token).first()
     if not dev:
-raise HTTPException(status_code=401, detail="Invalid device token.")
-now = datetime.now(timezone.utc)
-sim_changed = False
-if req.sim_info and req.sim_info not in ("NO_SIM", "NO_PERM"):
-if not dev.baseline_sim:
-dev.baseline_sim = req.sim_info
-elif dev.baseline_sim != req.sim_info and dev.current_sim != req.sim_info:
-sim_changed = True
-dev.sim_swapped = True
-dev.current_sim = req.sim_info
-dev.last_lat = req.latitude
-dev.last_lng = req.longitude
-dev.last_accuracy = req.accuracy
-dev.battery_level = req.battery_level
-dev.network_type = req.network_type
-dev.last_seen = now
-ping = LocationPing(
-device_id=dev.id,
-latitude=req.latitude,
-longitude=req.longitude,
-accuracy=req.accuracy,
-battery_level=req.battery_level,
-network_type=req.network_type,
-sim_info=req.sim_info,
-source=req.source
-)
-db.add(ping)
-db.commit()
-maps_url = f"https://www.google.com/maps?q={req.latitude},{req.longitude}"
-owner = dev.owner
-if sim_changed:
-alert_msg = f"Losfon ALERT: SIM changed on {dev.device_name} ({req.sim_info}). Location: {maps_url}"
-bg.add_task(send_server_alert, owner.emergency_contact, owner.email, "SIM Swap Detected!", alert_msg)
-elif dev.status == "STOLEN":
-alert_msg = f"Losfon: Stolen {dev.device_name} spotted ({req.source}). Map: {maps_url}"
-bg.add_task(send_server_alert, owner.emergency_contact, owner.email, "Stolen Phone Location Update", alert_msg)
-return {"ok": True, "status": dev.status, "sim_swapped": dev.sim_swapped}
+        raise HTTPException(status_code=401, detail="Invalid device token.")
+
+    now = datetime.now(timezone.utc)
+    sim_changed = False
+    if req.sim_info and req.sim_info not in ("NO_SIM", "NO_PERM"):
+        if not dev.baseline_sim:
+            dev.baseline_sim = req.sim_info
+        elif dev.baseline_sim != req.sim_info and dev.current_sim != req.sim_info:
+            sim_changed = True
+            dev.sim_swapped = True
+        dev.current_sim = req.sim_info
+
+    dev.last_lat = req.latitude
+    dev.last_lng = req.longitude
+    dev.last_accuracy = req.accuracy
+    dev.battery_level = req.battery_level
+    dev.network_type = req.network_type
+    dev.last_seen = now
+
+    ping = LocationPing(
+        device_id=dev.id,
+        latitude=req.latitude,
+        longitude=req.longitude,
+        accuracy=req.accuracy,
+        battery_level=req.battery_level,
+        network_type=req.network_type,
+        sim_info=req.sim_info,
+        source=req.source
+    )
+    db.add(ping)
+    db.commit()
+
+    maps_url = f"https://www.google.com/maps?q={req.latitude},{req.longitude}"
+    owner = dev.owner
+    if sim_changed:
+        alert_msg = f"Losfon ALERT: SIM changed on {dev.device_name} ({req.sim_info}). Location: {maps_url}"
+        bg.add_task(send_server_alert, owner.emergency_contact, owner.email, "SIM Swap Detected!", alert_msg)
+    elif dev.status == "STOLEN":
+        alert_msg = f"Losfon: Stolen {dev.device_name} spotted ({req.source}). Map: {maps_url}"
+        bg.add_task(send_server_alert, owner.emergency_contact, owner.email, "Stolen Phone Location Update", alert_msg)
+
+    return {"ok": True, "status": dev.status, "sim_swapped": dev.sim_swapped}
