@@ -1,26 +1,25 @@
 ﻿let authToken = localStorage.getItem("losfon_token") || "";
 let userEmail = localStorage.getItem("losfon_email") || "";
-
+let latestBackupCodes = [];
 function showTab(tab) {
-  document.getElementById("tab-public").classList.toggle("hidden", tab !== "public");
-  document.getElementById("tab-account").classList.toggle("hidden", tab !== "account");
-  document.getElementById("nav-public").className = tab === "public" ? "" : "btn-dark";
-  document.getElementById("nav-account").className = tab === "account" ? "" : "btn-dark";
-  if (tab === "account") renderAccountState();
+document.getElementById("tab-public").classList.toggle("hidden", tab !== "public");
+document.getElementById("tab-account").classList.toggle("hidden", tab !== "account");
+document.getElementById("nav-public").className = tab === "public" ? "" : "btn-dark";
+document.getElementById("nav-account").className = tab === "account" ? "" : "btn-dark";
+if (tab === "account") renderAccountState();
 }
-
 async function checkImei() {
-  const imei = document.getElementById("imei-input").value.trim();
-  const box = document.getElementById("imei-result");
-  if (!imei) return;
-  box.className = "result-box";
-  box.textContent = "Checking IMEI database...";
-  const res = await fetch("/api/imei/" + encodeURIComponent(imei));
-  const data = await res.json();
-  if (!data.registered) {
-    box.innerHTML = "<strong>IMEI " + data.imei + ":</strong> Not registered on Losfon yet.";
-  } else if (data.display_status === "STOLEN") {
-    box.className = "result-box res-stolen";
+const imei = document.getElementById("imei-input").value.trim();
+const box = document.getElementById("imei-result");
+if (!imei) return;
+box.className = "result-box";
+box.textContent = "Checking IMEI database...";
+const res = await fetch("/api/imei/" + encodeURIComponent(imei));
+const data = await res.json();
+if (!data.registered) {
+box.innerHTML = "IMEI " + data.imei + ": Not registered on Losfon yet.";
+} else if (data.display_status === "STOLEN") {
+box.className = "result-box res-stolen";
 box.innerHTML = "⚠ STATUS: STOLEN" + data.device_name + " (" + data.imei + ") — " + data.warning;
 } else {
 box.className = "result-box res-safe";
@@ -105,10 +104,11 @@ authToken = data.access_token;
 userEmail = data.user.email;
 localStorage.setItem("losfon_token", authToken);
 localStorage.setItem("losfon_email", userEmail);
+latestBackupCodes = data.backup_recovery_codes || [];
 document.getElementById("backup-banner").classList.remove("hidden");
 const list = document.getElementById("backup-list");
 list.innerHTML = "";
-data.backup_recovery_codes.forEach(c => {
+latestBackupCodes.forEach(c => {
 const item = document.createElement("div");
 item.className = "backup-item";
 item.textContent = c;
@@ -146,8 +146,18 @@ renderAccountState();
 }
 function logoutUser() {
 authToken = "";
+userEmail = "";
+latestBackupCodes = [];
 localStorage.removeItem("losfon_token");
 localStorage.removeItem("losfon_email");
+["login-email", "login-pass", "login-mfa", "reg-name", "reg-email", "reg-phone", "reg-pass"].forEach(id => {
+const el = document.getElementById(id);
+if (el) el.value = "";
+});
+document.getElementById("login-msg").textContent = "";
+document.getElementById("reg-msg").textContent = "";
+document.getElementById("backup-banner").classList.add("hidden");
+document.getElementById("devices-list").innerHTML = "";
 renderAccountState();
 }
 async function checkCodeAvail() {
@@ -235,6 +245,23 @@ document.getElementById("user-display").textContent = userEmail;
 loadMyDevices();
 }
 }
+document.querySelectorAll(".pw-eye").forEach(btn => {
+btn.addEventListener("click", () => {
+const input = document.getElementById(btn.getAttribute("data-target"));
+if (!input) return;
+const isHidden = input.type === "password";
+input.type = isHidden ? "text" : "password";
+btn.style.color = isHidden ? "#38bdf8" : "#94a3b8";
+});
+});
+document.getElementById("btn-copy-backups").addEventListener("click", async () => {
+if (!latestBackupCodes.length) return;
+const text = "Losfon One-Time Backup Recovery Codes:\n" + latestBackupCodes.join("\n");
+await navigator.clipboard.writeText(text);
+const btn = document.getElementById("btn-copy-backups");
+btn.textContent = "Copied!";
+setTimeout(() => { btn.textContent = "Copy All Codes"; }, 2000);
+});
 document.getElementById("nav-public").addEventListener("click", () => showTab("public"));
 document.getElementById("nav-account").addEventListener("click", () => showTab("account"));
 document.getElementById("btn-check-imei").addEventListener("click", checkImei);
