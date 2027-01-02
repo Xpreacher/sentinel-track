@@ -5,8 +5,10 @@ from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean, D
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
 RAW_DB_URL = os.getenv("DATABASE_URL", "sqlite:///./sentinel_local.db")
-if RAW_DB_URL.startswith("postgres://"): RAW_DB_URL = "postgresql+psycopg://" + RAW_DB_URL[len("postgres://"):]
-elif RAW_DB_URL.startswith("postgresql://"): RAW_DB_URL = "postgresql+psycopg://" + RAW_DB_URL[len("postgresql://"):]
+if RAW_DB_URL.startswith("postgres://"):
+    RAW_DB_URL = "postgresql+psycopg://" + RAW_DB_URL[len("postgres://"):]
+elif RAW_DB_URL.startswith("postgresql://"):
+    RAW_DB_URL = "postgresql+psycopg://" + RAW_DB_URL[len("postgresql://"):]
 
 connect_args = {"check_same_thread": False} if RAW_DB_URL.startswith("sqlite") else {}
 engine = create_engine(RAW_DB_URL, pool_pre_ping=True, connect_args=connect_args)
@@ -21,12 +23,12 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), unique=True, index=True, nullable=False)
     full_name = Column(String(255), nullable=False)
-    password_hash = Column(String(255), nullable=True)  # Nullable for Google OAuth users
+    password_hash = Column(String(255), nullable=True)
     google_sub = Column(String(255), unique=True, nullable=True)
     emergency_contact = Column(String(32), nullable=True)
     totp_secret = Column(String(64), nullable=False)
     mfa_enabled = Column(Boolean, default=False)
-    backup_codes_json = Column(Text, nullable=False)  # JSON list of hashed 1-time recovery codes
+    backup_codes_json = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     devices = relationship("Device", back_populates="owner", cascade="all, delete-orphan")
@@ -37,9 +39,9 @@ class Device(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     device_name = Column(String(255), nullable=False)
     imei = Column(String(32), unique=True, index=True, nullable=False)
-    emergency_code = Column(String(6), unique=True, index=True, nullable=False)  # Unique 6-digit code
+    emergency_code = Column(String(6), unique=True, index=True, nullable=False)
     device_token = Column(String(64), unique=True, index=True, default=lambda: secrets.token_hex(24))
-    status = Column(String(32), default="SAFE")  # SAFE, STOLEN, RECOVERED
+    status = Column(String(32), default="SAFE")
     baseline_sim = Column(String(255), nullable=True)
     current_sim = Column(String(255), nullable=True)
     sim_swapped = Column(Boolean, default=False)
@@ -64,7 +66,7 @@ class LocationPing(Base):
     battery_level = Column(Integer, nullable=True)
     network_type = Column(String(64), nullable=True)
     sim_info = Column(String(255), nullable=True)
-    source = Column(String(32), default="DIRECT")  # DIRECT, SMS_TRIGGER, BLUETOOTH_RELAY
+    source = Column(String(32), default="DIRECT")
     recorded_at = Column(DateTime(timezone=True), default=utcnow)
 
     device = relationship("Device", back_populates="locations")
@@ -78,4 +80,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
