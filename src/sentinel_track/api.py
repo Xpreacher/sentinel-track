@@ -4,7 +4,9 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Optional
 from fastapi import FastAPI, Depends, HTTPException, Request, BackgroundTasks
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
+from .web_portal import PORTAL_HTML
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
@@ -69,9 +71,9 @@ class TelemetryReq(BaseModel):
     sim_info: Optional[str] = None
     source: str = "DIRECT"
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 def root():
-    return {"service": "Losfon API v2", "status": "online"}
+    return PORTAL_HTML
 
 @app.post("/api/auth/register")
 def register_user(req: RegisterUserReq, db: Session = Depends(get_db)):
