@@ -5,8 +5,8 @@ from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean, D
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
 RAW_DB_URL = os.getenv("DATABASE_URL", "sqlite:///./sentinel_local.db")
-if RAW_DB_URL.startswith("postgres://"):
-    RAW_DB_URL = RAW_DB_URL.replace("postgres://", "postgresql://", 1)
+if RAW_DB_URL.startswith("postgres://"): RAW_DB_URL = "postgresql+psycopg://" + RAW_DB_URL[len("postgres://"):]
+elif RAW_DB_URL.startswith("postgresql://"): RAW_DB_URL = "postgresql+psycopg://" + RAW_DB_URL[len("postgresql://"):]
 
 connect_args = {"check_same_thread": False} if RAW_DB_URL.startswith("sqlite") else {}
 engine = create_engine(RAW_DB_URL, pool_pre_ping=True, connect_args=connect_args)
@@ -78,3 +78,4 @@ def get_db():
         yield db
     finally:
         db.close()
+
