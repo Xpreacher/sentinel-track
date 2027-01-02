@@ -4,7 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Losfon — Anti-Theft Recovery &amp; IMEI Verification</title>
-  <script src="https://https://tailwindcss.com"></script>
+  <style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #020617; color: #f1f5f9; }
+  nav { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 14px 20px; position: sticky; top: 0; z-index: 50; }
+  nav > div { max-width: 1024px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  main { max-width: 1024px; margin: 0 auto; padding: 28px 16px; }
+  .hidden { display: none !important; }
+  .grid { display: grid; gap: 20px; }
+  @media (min-width: 768px) { .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); } .md\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); } }
+  section, .bg-slate-900 { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 22px; }
+  h2, h3 { margin: 6px 0 8px; color: #f8fafc; }
+  p { color: #94a3b8; line-height: 1.5; }
+  input { width: 100%; background: #020617; border: 1px solid #334155; color: #f8fafc; padding: 11px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 10px; }
+  input:focus { outline: none; border-color: #0284c7; }
+  button { background: #0284c7; color: #fff; border: none; padding: 11px 18px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px; }
+  button:hover { opacity: 0.92; }
+  .bg-emerald-600 { background: #059669; } .bg-rose-600 { background: #e11d48; } .bg-slate-800 { background: #1e293b; }
+  .text-emerald-400 { color: #34d399; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+  .text-sky-400 { color: #38bdf8; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+  .text-rose-400 { color: #fb7185; } .text-amber-300 { color: #fcd34d; }
+  .space-y-3 > * + * { margin-top: 12px; } .space-y-6 > * + * { margin-top: 24px; }
+  code { background: #1e293b; padding: 2px 6px; border-radius: 6px; color: #38bdf8; }
+</style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
   <!-- Navbar -->
@@ -329,4 +351,5 @@ loadMyDevices();
 
 
 """
+
 
