@@ -5,7 +5,11 @@ from datetime import datetime, timezone
 from typing import Optional
 from fastapi import FastAPI, Depends, HTTPException, Request, BackgroundTasks
 from fastapi.responses import HTMLResponse
+from pathlib import Path
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from .web_portal import PORTAL_HTML
 from .web_portal import PORTAL_HTML
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
@@ -19,6 +23,7 @@ from .auth import (
 from .alerts import send_server_alert
 
 app = FastAPI(title="Losfon Cloud API", version="2.0.0")
+app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 
 app.add_middleware(
     CORSMiddleware,
